@@ -1,3 +1,73 @@
+<!--
+Sync Impact Report
+- Version change: 0.0.0 → 1.0.0
+- Modified principles: [template placeholders] → concrete API principles
+- Added sections: Security Requirements; Development Workflow
+- Removed sections: None
+- Templates requiring updates:
+	- ✅ .specify/templates/plan-template.md (Constitution Check references this constitution)
+	- ✅ .specify/templates/spec-template.md (User scenarios + requirements align with contract-first testing)
+	- ✅ .specify/templates/tasks-template.md (Phases reflect API routing, contracts, tests)
+- Follow-up TODOs: TODO(RATIFICATION_DATE) requires project lead confirmation
+-->
+
+# Spec Kit Simple API Constitution
+
+## Core Principles
+
+### I. Contract-First API
+The API MUST define and maintain an authoritative contract (OpenAPI/JSON
+Schema) before implementation. Contracts MUST live under `specs/[feature]/
+contracts/` and be version-controlled. Any endpoint change MUST start by
+updating the contract and associated tests.
+Rationale: Contract-first enables clear expectations, independent testing,
+and stable integration.
+
+### II. Simple HTTP + JSON
+Endpoints MUST use HTTP with JSON request/response bodies and appropriate
+status codes. Inputs/outputs MUST be validated against the schema. Errors
+MUST return structured JSON with a machine-readable `code`, human-readable
+`message`, and `details` when available.
+Rationale: JSON over HTTP is ubiquitous, easy to debug, and reduces
+integration friction.
+
+### III. Test-First (Non-Negotiable)
+Tests MUST precede implementation. Write contract tests that FAIL before
+coding, then implement to pass. Maintain unit tests for core logic and
+integration tests for end-to-end flows. CI MUST run all tests on every PR.
+Rationale: Test-first ensures correctness, prevents regressions, and documents
+behavior.
+
+### IV. Observability & Error Handling
+Structured logging MUST be present for each request (trace ID, endpoint,
+latency, outcome). Validation errors and exceptions MUST be captured with
+context without leaking sensitive data. Minimal metrics MUST include request
+count, error rate, and latency percentiles.
+Rationale: Observability accelerates debugging and supports reliability.
+
+### V. Versioning & Compatibility
+API changes MUST follow semantic versioning. Backward-incompatible changes
+require a MAJOR release and a migration plan documented in `specs/[feature]/
+contracts/CHANGELOG.md`. Additive changes are MINOR; internal refactors
+without contract impact are PATCH.
+Rationale: Predictable versioning reduces breakage and coordinates upgrades.
+
+## Security Requirements
+All endpoints MUST enforce input validation and reject malformed payloads.
+Authentication/authorization mechanisms, if present, MUST be centralized and
+consistently applied. Secrets MUST not be logged. Dependencies MUST receive
+timely security updates. If public-facing, rate limiting SHOULD be applied to
+protect against abuse.
+
+## Governance
+This constitution supersedes other practices for API work within this repo.
+Amendments require documentation of the change, version bump per policy,
+and reviewer approval. Compliance reviews occur during PR and at release
+cut. Use this constitution to populate the “Constitution Check” gates in
+`.specify/templates/plan-template.md`.
+
+**Version**: 1.0.0 | **Ratified**: TODO(RATIFICATION_DATE): original adoption date not recorded | **Last Amended**: 2025-12-12
+
 # [PROJECT_NAME] Constitution
 <!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
 

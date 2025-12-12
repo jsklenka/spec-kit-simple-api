@@ -1,0 +1,44 @@
+openapi: 3.0.3
+info:
+  title: Hello + Health API
+  version: 1.0.0
+paths:
+  /hello:
+    get:
+      summary: Return Hello World
+      responses:
+        '200':
+          description: Successful hello response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HelloResponse'
+  /health:
+    get:
+      summary: Health Check
+      responses:
+        '200':
+          description: Successful health response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+components:
+  schemas:
+    HelloResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Hello, world!
+      required:
+        - message
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [ok]
+          example: ok
+      required:
+        - status
