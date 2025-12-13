@@ -43,3 +43,46 @@ def test_hello_405_for_wrong_method():
     assert "code" in data
     assert "message" in data
     assert data["code"] == "method_not_allowed"
+
+
+def test_hello_with_name():
+    """Test that /hello?name=X returns personalized greeting."""
+    response = client.get("/hello?name=Alice")
+    assert response.status_code == 200
+    data = response.json()
+    assert data == {"message": "Hello, Alice!"}
+
+
+def test_hello_backward_compatibility():
+    """Test that /hello without parameters still returns default greeting."""
+    response = client.get("/hello")
+    assert response.status_code == 200
+    data = response.json()
+    assert data == {"message": "Hello, world!"}
+
+
+def test_hello_empty_name():
+    """Test that /hello?name= (empty string) returns default greeting."""
+    response = client.get("/hello?name=")
+    assert response.status_code == 200
+    data = response.json()
+    assert data == {"message": "Hello, world!"}
+
+
+def test_hello_whitespace_trimming():
+    """Test that /hello?name= with whitespace trims correctly."""
+    response = client.get("/hello?name=%20Bob%20")
+    assert response.status_code == 200
+    data = response.json()
+    assert data == {"message": "Hello, Bob!"}
+
+
+def test_hello_name_too_long():
+    """Test that /hello?name= with >100 chars returns 422 validation error."""
+    long_name = "A" * 101
+    response = client.get(f"/hello?name={long_name}")
+    assert response.status_code == 422
+    data = response.json()
+    # FastAPI validation error - could be in 'detail' or custom error format
+    assert "code" in data or "detail" in data
+

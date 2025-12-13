@@ -1,0 +1,94 @@
+openapi: 3.0.3
+info:
+  title: Hello + Health API
+  version: 1.1.0
+  description: Simple API with hello world and health check endpoints
+paths:
+  /hello:
+    get:
+      summary: Return Hello World or Personalized Greeting
+      description: Returns a greeting message. Optionally accepts a name parameter for personalization.
+      parameters:
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 100
+          description: Optional name for personalized greeting
+          example: Alice
+      responses:
+        '200':
+          description: Successful hello response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HelloResponse'
+              examples:
+                default:
+                  summary: Default greeting
+                  value:
+                    message: Hello, world!
+                personalized:
+                  summary: Personalized greeting
+                  value:
+                    message: Hello, Alice!
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /health:
+    get:
+      summary: Health Check
+      responses:
+        '200':
+          description: Successful health response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+components:
+  schemas:
+    HelloResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: Hello, world!
+      required:
+        - message
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [ok]
+          example: ok
+      required:
+        - status
+    HTTPValidationError:
+      type: object
+      properties:
+        detail:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationError'
+    ValidationError:
+      type: object
+      properties:
+        loc:
+          type: array
+          items:
+            anyOf:
+              - type: string
+              - type: integer
+        msg:
+          type: string
+        type:
+          type: string
+      required:
+        - loc
+        - msg
+        - type

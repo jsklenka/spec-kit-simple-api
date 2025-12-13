@@ -34,7 +34,7 @@ def test_hello_has_description_in_docs():
     hello_get = data["paths"]["/hello"]["get"]
     assert "summary" in hello_get
     assert "description" in hello_get
-    assert hello_get["summary"] == "Return Hello World"
+    assert hello_get["summary"] == "Return Hello World or Personalized Greeting"
 
 
 def test_health_endpoint_in_openapi():
@@ -68,3 +68,29 @@ def test_docs_loads_and_shows_both_endpoints():
     # Verify app metadata
     assert data["info"]["title"] == "Hello + Health API"
     assert data["info"]["version"] == "1.0.0"
+
+
+def test_docs_shows_name_parameter():
+    """Test that /hello endpoint shows the optional name query parameter in OpenAPI."""
+    response = client.get("/openapi.json")
+    assert response.status_code == 200
+    data = response.json()
+    
+    hello_get = data["paths"]["/hello"]["get"]
+    assert "parameters" in hello_get
+    
+    # Find the name parameter
+    name_param = None
+    for param in hello_get["parameters"]:
+        if param["name"] == "name":
+            name_param = param
+            break
+    
+    assert name_param is not None, "name parameter not found in OpenAPI spec"
+    assert name_param["in"] == "query"
+    assert name_param["required"] is False
+    # Schema might be nested or use anyOf for optional types
+    schema = name_param.get("schema", {})
+    # Check maxLength is present (key validation constraint)
+    assert "maxLength" in schema or ("anyOf" in schema and any("maxLength" in s for s in schema["anyOf"]))
+
